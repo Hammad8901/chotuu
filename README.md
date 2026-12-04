@@ -12,6 +12,9 @@ when you would rather not spend paid cloud tokens, and when the topic is too sen
 - Incognito chats that are never saved
 - Use it from your phone on your home Wi-Fi
 
+> **Being published in stages.** The code is going up in daily portions (10 in total, started 4 December 2026), so the
+> repository is incomplete until the last one lands.
+
 ## Requirements at a glance
 Tested on **Windows 10, NVIDIA RTX 5070 (12 GB), 32 GB RAM**, with about 130 GB of disk for the full set of models.
 Smaller and larger setups: see [hardware tiers](docs/GUIDE.md#4-hardware-minimum-to-best).
