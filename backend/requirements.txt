@@ -1,0 +1,24 @@
+# Chotuu backend — installed into F:\local_ai_system\backend_env (see Chotuu.bat)
+fastapi==0.128.8
+uvicorn==0.54.0
+websockets==17.4
+watchfiles==1.1.1
+pydantic==2.12.5
+requests==2.32.5
+beautifulsoup4==4.14.3
+lxml==6.1.1
+ddgs==9.16.1
+zeroconf==0.154.0
+cryptography==49.0.0
+PyYAML==6.0.3
+python-docx==1.2.0
+openpyxl==3.1.5
+python-pptx==1.0.2
+reportlab==4.5.1
+pypdf==6.14.2
+
+# used by the Butler browser, incognito (Tor) and image handling
+PySocks==1.7.1
+playwright==1.65.2
+pillow==13.0.0
+numpy==2.5.5
