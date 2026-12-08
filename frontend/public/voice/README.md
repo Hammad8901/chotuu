@@ -1,0 +1,1 @@
+Optional voice pack for Chotuu's spoken reactions. Drop an OpenPeon-format pack here as `voice/<pack>/` (`openpeon.json` + `sounds/*.mp3`). None is shipped with Chotuu: respect each pack's own license. Without one, Chotuu is simply silent.

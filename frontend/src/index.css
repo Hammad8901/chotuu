@@ -1,0 +1,312 @@
+/* Fonts are imported in index.jsx (Recursive variable + Noto Nastaliq Urdu), all local — no network */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ base */
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    /* Recursive: slightly casual by default — Chotuu's hand-made voice */
+    font-variation-settings: 'CASL' 0.35, 'MONO' 0;
+    transition: background-color 400ms ease, color 400ms ease;
+  }
+  .font-mono, code, pre, kbd { font-variation-settings: 'CASL' 0, 'MONO' 1; }
+  h1, h2, h3 { font-variation-settings: 'CASL' 0.6, 'MONO' 0; letter-spacing: -0.01em; }
+  ::selection { background: rgb(var(--c-accent) / 0.25); }
+  :focus-visible { outline: 2px solid rgb(var(--c-accent)); outline-offset: 2px; border-radius: 6px; }
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--c-line)) transparent; }
+}
+
+/* ------------------------------------------------------------------ theme identities: display type, panels, scenes */
+:root { --font-display: 'Recursive Variable'; }
+[data-theme='jarvis']   { --font-display: 'Orbitron'; }
+[data-theme='truck']    { --font-display: 'Bungee'; }
+[data-theme='chai']     { --font-display: 'Kalam'; }
+[data-theme='margalla'] { --font-display: 'Fraunces'; }
+[data-theme='monsoon']  { --font-display: 'Instrument Serif'; }
+[data-theme='lapis']    { --font-display: 'Cinzel'; }
+.font-display { font-family: var(--font-display), 'Recursive Variable', sans-serif; font-variation-settings: normal; }
+[data-theme='monsoon'] .font-display { font-style: italic; letter-spacing: 0; }
+[data-theme='jarvis'] .font-display { letter-spacing: 0.06em; }
+
+/* Arc Reactor: frosted glass over the reactor, HUD corner brackets */
+[data-theme='jarvis'] .theme-sidebar { background: rgb(var(--c-panel) / 0.7); backdrop-filter: blur(14px); box-shadow: inset -1px 0 0 rgb(var(--c-accent) / 0.35); }
+[data-theme='jarvis'] .reading { background: rgb(var(--c-bg) / 0.55); backdrop-filter: blur(6px); border: 1px solid rgb(var(--c-accent) / 0.18); }
+[data-theme='jarvis'] .composer { background: rgb(var(--c-surface) / 0.75); backdrop-filter: blur(12px); border-color: rgb(var(--c-accent) / 0.5); box-shadow: 0 0 24px rgb(var(--c-accent) / 0.18); }
+[data-theme='jarvis'] .composer::before, [data-theme='jarvis'] .composer::after {
+  content: ''; position: absolute; width: 18px; height: 18px; border: 2px solid rgb(var(--c-accent)); pointer-events: none;
+}
+[data-theme='jarvis'] .composer::before { top: -5px; left: -5px; border-right: 0; border-bottom: 0; }
+[data-theme='jarvis'] .composer::after { bottom: -5px; right: -5px; border-left: 0; border-top: 0; }
+[data-theme='jarvis'] .hero { background: radial-gradient(closest-side, rgb(var(--c-bg) / 0.78), rgb(var(--c-bg) / 0.35) 80%, transparent); border-radius: 40px; }
+[data-theme='jarvis'] .bubble-user { border: 1px solid rgb(var(--c-accent) / 0.45); background: rgb(var(--c-user) / 0.8); }
+
+/* Truck Art: painted double frames */
+[data-theme='truck'] .composer { box-shadow: 0 0 0 3px #FFB400, 0 0 0 6px #D1006F, 0 10px 30px rgb(0 0 0 / 0.25); border-color: transparent; }
+[data-theme='truck'] .bubble-user { box-shadow: 0 0 0 2px #FFB400, 0 0 0 4px #00A3A3; }
+[data-theme='truck'] .theme-sidebar { box-shadow: inset -6px 0 0 #D1006F, inset -12px 0 0 #FFB400, inset -18px 0 0 #00A3A3; }
+[data-theme='truck'] .reading { background: rgb(var(--c-bg) / 0.6); backdrop-filter: blur(3px); }
+
+/* Chai Dhaba: warm wood and chalk */
+[data-theme='chai'] .composer { border-width: 2px; border-color: rgb(var(--c-accent) / 0.55); box-shadow: 0 6px 0 rgb(var(--c-accent) / 0.25); }
+[data-theme='chai'] .bubble-user { border-radius: 18px 18px 4px 18px; box-shadow: 0 3px 0 rgb(var(--c-accent) / 0.25); }
+
+/* Margalla: night glow */
+[data-theme='margalla'] .composer { box-shadow: 0 0 0 1px rgb(var(--c-accent) / 0.25), 0 12px 40px rgb(0 0 0 / 0.3); }
+[data-theme='margalla'] .reading { background: rgb(var(--c-bg) / 0.35); backdrop-filter: blur(2px); }
+
+/* Monsoon: wet glass */
+[data-theme='monsoon'] .composer, [data-theme='monsoon'] .reading { background: rgb(var(--c-surface) / 0.55); backdrop-filter: blur(10px); }
+[data-theme='monsoon'] .bubble-user { background: rgb(var(--c-user) / 0.75); backdrop-filter: blur(6px); }
+
+/* Lapis & Gold: illuminated manuscript borders */
+[data-theme='lapis'] .composer { border: 2px solid rgb(var(--c-accent2)); box-shadow: 0 0 0 4px rgb(var(--c-surface)), 0 0 0 5px rgb(var(--c-accent2) / 0.6); }
+[data-theme='lapis'] .bubble-user { border: 1px solid rgb(var(--c-accent2) / 0.7); }
+[data-theme='lapis'] .theme-sidebar { box-shadow: inset -2px 0 0 rgb(var(--c-accent2)), inset -6px 0 0 rgb(var(--c-panel)), inset -7px 0 0 rgb(var(--c-accent2) / 0.6); }
+[data-theme='lapis'] .reading { background: rgb(var(--c-bg) / 0.7); }
+
+/* scene motion */
+.scene-spin-slow, .scene-spin-rev, .scene-spin-hud, .scene-core, .scene-core-fast, .scene-pulse, .scene-pulse-fast, .scene-ripple {
+  transform-box: fill-box; transform-origin: center;
+}
+@keyframes scene-spin { to { transform: rotate(360deg); } }
+@keyframes scene-spin-back { to { transform: rotate(-360deg); } }
+@keyframes scene-throb { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.06); opacity: 1; } }
+@keyframes scene-glow { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@keyframes scene-sweep { from { transform: translateY(-15vh); } to { transform: translateY(115vh); } }
+@keyframes scene-swing { 0%, 100% { transform: rotate(7deg); } 50% { transform: rotate(-7deg); } }
+@keyframes scene-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes scene-steam { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 0.8; } 100% { transform: translateY(-60px); opacity: 0; } }
+@keyframes scene-drift { from { transform: translateX(-60px); } to { transform: translateX(60px); } }
+@keyframes scene-rain { from { background-position: 0 0; } to { background-position: -90px 300px; } }
+@keyframes scene-flash { 0%, 88%, 90%, 93%, 100% { opacity: 0; } 89% { opacity: 0.45; } 91.5% { opacity: 0.3; } }
+@keyframes scene-ripple { from { transform: scale(0.3); opacity: 0.7; } to { transform: scale(1.8); opacity: 0; } }
+
+.scene-spin-slow { animation: scene-spin 80s linear infinite; }
+.scene-spin-rev { animation: scene-spin-back 50s linear infinite; }
+.scene-spin-hud { animation: scene-spin 140s linear infinite; }
+.scene-core { animation: scene-throb 3.2s ease-in-out infinite; }
+.scene-core-fast { animation: scene-throb 0.9s ease-in-out infinite; }
+.scene-pulse { animation: scene-glow 4s ease-in-out infinite; }
+.scene-pulse-fast { animation: scene-glow 1s ease-in-out infinite; }
+.scene-sweep { top: 0; animation: scene-sweep 7s linear infinite; }
+.scene-scanlines { background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px); }
+.scene-bell { animation: scene-swing 2.6s ease-in-out infinite; }
+.scene-twinkle { animation: scene-twinkle 2.4s ease-in-out infinite; }
+.scene-steam { animation: scene-steam 3.3s ease-out infinite; }
+.scene-bird { animation: scene-drift 9s ease-in-out infinite alternate; }
+.scene-mist { animation: scene-drift 22s ease-in-out infinite alternate; }
+.scene-clouds { animation: scene-drift 30s ease-in-out infinite alternate; }
+.scene-rain {
+  background-image: repeating-linear-gradient(105deg, transparent 0 18px, rgb(var(--c-accent) / 0.22) 18px 19px, transparent 19px 46px);
+  background-size: 90px 300px; animation: scene-rain 0.55s linear infinite;
+}
+.scene-rain-far { background-size: 60px 200px; animation-duration: 0.9s; }
+.scene-lightning { background: rgb(220 235 255); animation: scene-flash 11s linear infinite; }
+.scene-ripple { animation: scene-ripple 3.9s ease-out infinite; }
+
+/* ------------------------------------------------------------------ code highlighting from theme tokens */
+/* code blocks sit on a dark --c-code background in every theme and mode */
+.hljs { color: #E8E8E8; background: transparent; }
+.hljs-keyword, .hljs-selector-tag, .hljs-built_in { color: rgb(var(--c-accent)); }
+[data-mode='light'] .hljs-keyword, [data-mode='light'] .hljs-built_in { filter: brightness(1.6) saturate(1.1); }
+.hljs-string, .hljs-attr, .hljs-template-tag { color: rgb(var(--c-accent2)); }
+.hljs-number, .hljs-literal, .hljs-symbol { color: #F7A072; }
+.hljs-comment, .hljs-quote { color: rgb(150 150 150); font-style: italic; }
+.hljs-title, .hljs-section, .hljs-title.function_ { color: #9CC9FF; }
+.hljs-type, .hljs-class .hljs-title, .hljs-title.class_ { color: #F2CC60; }
+.hljs-variable, .hljs-params { color: rgb(220 220 220); }
+.hljs-meta, .hljs-tag { color: #C3A6FF; }
+
+/* ------------------------------------------------------------------ motion
+   Chotuu's body is animated frame-by-frame in Chotuu.jsx; CSS only adds the antenna glow and message entrances. */
+@keyframes chotuu-spark { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.chotuu-spark { animation: chotuu-spark 1.8s ease-in-out infinite; }
+.chotuu:focus-visible { outline: none; }
+.chotuu:focus-visible > g { filter: drop-shadow(0 0 4px rgb(var(--c-accent))); }
+
+/* ================================================================== PREMIUM LAYER
+   Glass surfaces, cursor light, glowing borders, entrances and hover motion. All colours are theme tokens. */
+
+@property --ring-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
+.live-fallback { background: radial-gradient(120% 90% at 20% 10%, rgb(var(--c-accent) / 0.22), transparent 60%),
+  radial-gradient(100% 80% at 90% 90%, rgb(var(--c-accent2) / 0.2), transparent 55%), rgb(var(--c-bg)); }
+
+/* frosted glass */
+.glass {
+  position: relative;
+  background: linear-gradient(145deg, rgb(var(--c-surface) / 0.62), rgb(var(--c-surface) / 0.38));
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid rgb(var(--c-line) / 0.55);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.10), 0 18px 50px -24px rgb(0 0 0 / 0.45);
+}
+[data-mode='light'] .glass { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 18px 50px -26px rgb(40 30 60 / 0.35); }
+
+/* the cursor lights up the edge and surface of glass panels (position set in App.jsx) */
+[data-light] { position: relative; }
+[data-light]::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(280px circle at var(--px, 50%) var(--py, 50%), rgb(var(--c-accent) / 0.16), transparent 62%);
+  transition: opacity 250ms ease;
+}
+[data-light]:hover::after { opacity: 1; }
+[data-light]::before {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0;
+  background: radial-gradient(180px circle at var(--px, 50%) var(--py, 50%), rgb(var(--c-accent2) / 0.85), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); transition: opacity 250ms ease;
+}
+[data-light]:hover::before { opacity: 1; }
+
+/* soft light that follows the cursor across the whole window */
+.cursor-light { background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 40%), rgb(var(--c-accent) / 0.07), transparent 65%); }
+
+/* the message box: a glowing border that circles it while you type and races while Chotuu works */
+.glow-ring {
+  position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none; opacity: 0;
+  background: conic-gradient(from var(--ring-angle), rgb(var(--c-accent)), rgb(var(--c-accent2)) 25%, transparent 45%, rgb(var(--c-accent2)) 70%, rgb(var(--c-accent)));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  transition: opacity 400ms ease; animation: ring-spin 6s linear infinite;
+}
+.glow-ring.on { opacity: 0.9; }
+.glow-ring.busy { opacity: 1; animation-duration: 1.6s; }
+.composer { transition: box-shadow 400ms ease, background 300ms ease; }
+.composer.focused { box-shadow: 0 0 0 1px rgb(var(--c-accent) / 0.3), 0 0 46px -6px rgb(var(--c-accent) / 0.38), 0 18px 50px -20px rgb(0 0 0 / 0.5); }
+@keyframes ring-spin { to { --ring-angle: 360deg; } }
+
+/* gradient headline that slowly flows */
+.text-shimmer {
+  background: linear-gradient(100deg, rgb(var(--c-ink)) 0%, rgb(var(--c-accent)) 28%, rgb(var(--c-accent2)) 52%, rgb(var(--c-ink)) 80%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shimmer-flow 9s ease-in-out infinite alternate;
+  filter: drop-shadow(0 4px 22px rgb(var(--c-bg) / 0.85));
+}
+@keyframes shimmer-flow { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+
+/* staggered entrance for whole screens: children get --i (0,1,2…) */
+.rise { opacity: 0; animation: rise 700ms cubic-bezier(0.2, 0.9, 0.25, 1) both; animation-delay: calc(var(--i, 0) * 110ms + 80ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(26px) scale(0.98); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Chotuu's halo on the welcome screen: breathing glow plus two slow orbits */
+.halo { position: relative; display: inline-block; }
+.halo::before {
+  content: ''; position: absolute; inset: -34%; border-radius: 50%; z-index: -1;
+  background: radial-gradient(closest-side, rgb(var(--c-accent) / 0.45), rgb(var(--c-accent2) / 0.18) 55%, transparent 75%);
+  animation: halo-breathe 4.5s ease-in-out infinite; filter: blur(6px);
+}
+.halo .orbit { position: absolute; inset: -14%; border-radius: 50%; pointer-events: none; border: 1.5px dashed rgb(var(--c-accent) / 0.45); animation: orbit 26s linear infinite; }
+.halo .orbit.two { inset: -28%; border: 1px solid rgb(var(--c-accent2) / 0.3); animation-duration: 40s; animation-direction: reverse; }
+.halo .orbit::after { content: ''; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%;
+  background: rgb(var(--c-accent2)); box-shadow: 0 0 14px 3px rgb(var(--c-accent2) / 0.8); }
+@keyframes halo-breathe { 0%, 100% { transform: scale(0.92); opacity: 0.75; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes orbit { to { transform: rotate(360deg); } }
+
+/* chat messages arrive with a little spring */
+.msg-in { animation: msg-pop 520ms cubic-bezier(0.2, 0.9, 0.25, 1.12) both; }
+.msg-in-user { animation-name: msg-pop-user; }
+@keyframes msg-pop { from { opacity: 0; transform: translateY(18px) scale(0.97); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes msg-pop-user { from { opacity: 0; transform: translateX(22px) scale(0.96); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* thinking: three dots in a wave and a shimmering label */
+.think-dot { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: rgb(var(--c-accent));
+  box-shadow: 0 0 10px rgb(var(--c-accent) / 0.8); animation: think-wave 1.2s ease-in-out infinite; }
+.think-dot:nth-child(2) { animation-delay: 0.15s; background: rgb(var(--c-accent2)); }
+.think-dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes think-wave { 0%, 60%, 100% { transform: translateY(0) scale(0.8); opacity: 0.5; } 30% { transform: translateY(-7px) scale(1.15); opacity: 1; } }
+
+/* buttons */
+.btn-lift { transition: transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1.2), box-shadow 220ms ease, border-color 200ms ease; }
+.btn-lift:hover { transform: translateY(-2px); box-shadow: 0 10px 26px -10px rgb(var(--c-accent) / 0.6); }
+.btn-lift:active { transform: translateY(0) scale(0.96); }
+.btn-lift svg { transition: transform 400ms cubic-bezier(0.2, 0.9, 0.25, 1.4); }
+.btn-lift:hover svg { transform: rotate(18deg) scale(1.12); }
+
+.btn-primary { position: relative; overflow: hidden; background: linear-gradient(120deg, rgb(var(--c-accent)), rgb(var(--c-accent2)));
+  box-shadow: 0 8px 26px -8px rgb(var(--c-accent) / 0.75); transition: transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1.3), box-shadow 220ms ease, filter 200ms ease; }
+.btn-primary:hover:not(:disabled) { transform: translateY(-2px) scale(1.04); box-shadow: 0 14px 34px -8px rgb(var(--c-accent) / 0.9); filter: saturate(1.15); }
+.btn-primary:active:not(:disabled) { transform: scale(0.95); }
+.btn-primary::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+  transform: translateX(-120%); }
+.btn-primary:hover:not(:disabled)::after { transform: translateX(120%); transition: transform 700ms ease; }
+
+/* sidebar polish */
+.theme-sidebar { background: linear-gradient(180deg, rgb(var(--c-panel) / 0.62), rgb(var(--c-panel) / 0.4)); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border-right-color: rgb(var(--c-line) / 0.5); }
+.logo-mark { background: linear-gradient(100deg, rgb(var(--c-ink)), rgb(var(--c-accent)) 55%, rgb(var(--c-accent2))); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer-flow 7s ease-in-out infinite alternate; }
+.chat-item { transition: transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1.2), background 200ms ease, box-shadow 200ms ease; }
+.chat-item:hover { transform: translateX(4px); }
+.chat-item.active { box-shadow: 0 6px 22px -10px rgb(var(--c-accent) / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.08); }
+.chat-item.active::before { content: ''; position: absolute; inset-block: 8px; left: 0; width: 3px; border-radius: 3px;
+  background: linear-gradient(to bottom, rgb(var(--c-accent)), rgb(var(--c-accent2))); box-shadow: 0 0 12px rgb(var(--c-accent) / 0.9); }
+
+/* reading panel becomes glass so text stays easy to read over the moving light */
+.reading { background: linear-gradient(150deg, rgb(var(--c-surface) / 0.5), rgb(var(--c-surface) / 0.3)); backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4); border: 1px solid rgb(var(--c-line) / 0.45); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 30px 80px -40px rgb(0 0 0 / 0.55); }
+
+/* the pill that shows who's talking */
+.chotuu-name { background: linear-gradient(100deg, rgb(var(--c-accent)), rgb(var(--c-accent2))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* scrollbars with a touch of colour */
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-thumb { background: rgb(var(--c-accent) / 0.28); border-radius: 9px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: rgb(var(--c-accent) / 0.55); background-clip: content-box; border: 2px solid transparent; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* smooth theme changes */
+body, .glass, .reading, .theme-sidebar, .composer { transition-property: background, background-color, border-color, box-shadow, color; transition-duration: 500ms; }
+/* ================================================================== DEVICE TIERS (see src/theme/perf.js)
+   data-fx on <html>: high | medium | low | minimal. Lower tiers drop the costliest effects first:
+   the glass blur (very heavy for weak graphics), then blur-in entrances, animated borders and shimmer, then everything.
+   Kept at the END of this file with !important so they always win over the theme rules above. */
+
+/* medium: keep the glass, trim the extras */
+[data-fx='medium'] .glass, [data-fx='medium'] .reading, [data-fx='medium'] .theme-sidebar, [data-fx='medium'] .composer {
+  backdrop-filter: blur(10px) saturate(1.2) !important; -webkit-backdrop-filter: blur(10px) saturate(1.2) !important; }
+[data-fx='medium'] .halo::before { filter: none; }
+
+/* low + minimal: flat panels instead of blurred glass (the single biggest saving), lighter motion */
+[data-fx='low'] .glass, [data-fx='minimal'] .glass { background: rgb(var(--c-surface) / 0.9) !important; }
+[data-fx='low'] .reading, [data-fx='minimal'] .reading { background: rgb(var(--c-surface) / 0.82) !important; }
+[data-fx='low'] .theme-sidebar, [data-fx='minimal'] .theme-sidebar { background: rgb(var(--c-panel) / 0.92) !important; }
+[data-fx='low'] .composer, [data-fx='minimal'] .composer { background: rgb(var(--c-surface) / 0.95) !important; }
+[data-fx='low'] .glass, [data-fx='low'] .reading, [data-fx='low'] .theme-sidebar, [data-fx='low'] .composer,
+[data-fx='minimal'] .glass, [data-fx='minimal'] .reading, [data-fx='minimal'] .theme-sidebar, [data-fx='minimal'] .composer,
+[data-fx='low'] .bubble-user, [data-fx='minimal'] .bubble-user, [data-fx='low'] .hero, [data-fx='minimal'] .hero {
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+[data-fx='low'] [data-light]::before, [data-fx='low'] [data-light]::after,
+[data-fx='minimal'] [data-light]::before, [data-fx='minimal'] [data-light]::after { display: none; }
+[data-fx='low'] .cursor-light, [data-fx='minimal'] .cursor-light { display: none; }
+[data-fx='low'] .text-shimmer, [data-fx='minimal'] .text-shimmer, [data-fx='low'] .logo-mark, [data-fx='minimal'] .logo-mark {
+  animation: none; filter: none; }
+[data-fx='low'] .glow-ring, [data-fx='minimal'] .glow-ring { animation: none; }
+[data-fx='low'] .halo::before, [data-fx='minimal'] .halo::before { animation: none; filter: none; }
+[data-fx='low'] .halo .orbit, [data-fx='minimal'] .halo .orbit { animation: none; }
+[data-fx='low'] .rise { animation-name: rise-lite; }
+[data-fx='low'] .msg-in { animation-name: msg-lite; }
+[data-fx='low'] .msg-in-user { animation-name: msg-lite; }
+[data-fx='low'] [class*='scene-'], [data-fx='minimal'] [class*='scene-'] { animation: none !important; }
+[data-fx='low'] .scene-lightning, [data-fx='minimal'] .scene-lightning, [data-fx='low'] .scene-rain, [data-fx='minimal'] .scene-rain { display: none; }
+[data-fx='low'] .btn-lift, [data-fx='minimal'] .btn-lift { transition: none; }
+@keyframes rise-lite { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes msg-lite { from { opacity: 0; } to { opacity: 1; } }
+
+/* minimal: a still page. Fade-ins only, no looping animation anywhere */
+[data-fx='minimal'] *, [data-fx='minimal'] *::before, [data-fx='minimal'] *::after { animation-iteration-count: 1 !important; }
+[data-fx='minimal'] .rise, [data-fx='minimal'] .msg-in { animation: msg-lite 160ms ease-out both !important; }
+[data-fx='minimal'] .think-dot { animation: none; opacity: 0.8; }
+[data-fx='minimal'] .glow-ring { transition: none; }
+[data-fx='minimal'] body, [data-fx='minimal'] .glass, [data-fx='minimal'] .reading, [data-fx='minimal'] .theme-sidebar { transition: none; }
+[data-fx='minimal'] .scene-art { display: none; } /* the drawn scenery is skipped too: a clean gradient is lighter */
+@media (prefers-reduced-motion: reduce) {
+  .chotuu-spark, .msg-in, .rise, .glow-ring, .halo::before, .halo .orbit, .think-dot, .text-shimmer, .logo-mark, [class*='scene-'] { animation: none !important; }
+  .rise { opacity: 1; }
+  .scene-lightning { display: none; }
+  body { transition: none; }
+}
