@@ -1,0 +1,19 @@
+# Picture + voice workers, installed into F:\local_ai_system\image_env (Python 3.12)
+# Install PyTorch with CUDA first:
+#   pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+diffusers==0.43.0
+transformers==5.24.0
+accelerate==1.16.0
+peft==0.22.0
+bitsandbytes==0.50.2
+gguf==0.19.0
+huggingface_hub
+safetensors==0.8.0
+sentencepiece==0.2.3
+pillow==13.0.0
+numpy==2.5.5
+requests
+soundfile==0.14.0
+kokoro==0.9.4
+piper-tts==1.8.0
+onnxruntime==1.32.0
