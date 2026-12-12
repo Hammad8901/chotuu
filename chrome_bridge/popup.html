@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font: 13px system-ui, sans-serif; width: 260px; margin: 12px; color: #12241e; }
+    h1 { font-size: 15px; margin: 0 0 6px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: #b3261e; }
+    .on .dot { background: #2e7d4f; }
+    p { margin: 6px 0; color: #3e5a50; }
+    button { margin-top: 6px; padding: 4px 10px; border-radius: 6px; border: 1px solid #9bb; background: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Chotuu Bridge</h1>
+  <div id="status"><span class="dot"></span><span id="text">checking…</span></div>
+  <p>Chotuu works only in the tabs it opens (the cyan "Chotuu" group). Your other tabs are never touched.</p>
+  <button id="retry">Reconnect</button>
+  <script src="popup.js"></script>
+</body>
+</html>
