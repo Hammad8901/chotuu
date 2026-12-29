@@ -33,6 +33,14 @@ DEFAULT_CONFIG = {
     "autopilot_max_hours": 10,
     "autopilot_wait_minutes": 30,  # how long to wait for your phone answer before skipping that item
     "autopilot_grants": ["submit", "upload"],
+    # Loop Engineering (reliability). All default-on; set any to false to switch that loop off.
+    "verify": True,            # Loop 2: grade the result before delivering it
+    "verify_min_score": 7,     # 1-10; below this the result is sent back for a fix
+    "verify_max_retries": 2,   # how many self-check fixes before delivering anyway
+    "trace": True,             # Loop 4: log every run/step to data/traces.db (local only)
+    "checkpoint": True,        # save resumable run state to data/checkpoints (survives a restart)
+    "loop_nudge_at": 3,        # warn the agent after this many identical tool calls in a row
+    "loop_stop_at": 5,         # force it off that action after this many
 }
 NEVER_TOUCH = [ROOT / "data" / "auth.json", ROOT / "data" / "sessions.json", ROOT / "data" / "certs",
                ROOT / "data" / "chrome_profile", ROOT / "models", ROOT / "backend_env", ROOT / "image_env",
