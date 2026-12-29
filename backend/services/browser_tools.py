@@ -12,6 +12,7 @@ Hard rules here, independent of the brain:
 
 import json
 import logging
+import re as _re
 import subprocess
 import threading
 import time
@@ -72,15 +73,87 @@ SNAPSHOT_JS = r"""
     if (el.disabled || el.getAttribute('aria-disabled') === 'true') extra += ' [disabled]';
     out.push(`[${id}] ${role} "${label.replace(/"/g, "'")}"${extra}`);
   }
-  const html = document.documentElement.innerHTML.toLowerCase();
-  const captcha = /recaptcha|hcaptcha|captcha-|turnstile|arkose|funcaptcha/.test(html) &&
-    [...document.querySelectorAll('iframe')].some(f => vis(f) && /captcha|turnstile|arkose/.test((f.src || '') + (f.title || '')));
+  // A REAL captcha CHALLENGE the user must solve right now — NOT the passive reCAPTCHA v3 badge, and not an
+  // invisible/checkbox widget that only triggers at Submit (we're usually just filling the form; the form is
+  // still there below the badge). Only flag the active image-select popup, or a visible hcaptcha/turnstile/arkose.
+  const captcha = [...document.querySelectorAll('iframe')].some(f => {
+    if (!vis(f)) return false;
+    if (f.closest && f.closest('.grecaptcha-badge')) return false;        // reCAPTCHA v3 badge → passive, ignore
+    const s = ((f.src || '') + ' ' + (f.title || '')).toLowerCase();
+    if (/\/bframe|challenge/.test(s)) return true;                        // reCAPTCHA image-select popup (active)
+    return /hcaptcha|turnstile|arkose|funcaptcha/.test(s);               // other visible challenge widgets
+  });
   return {
     title: document.title, url: location.href, dialog: dialogs.length > 0, captcha,
     text: clean(scope.innerText).slice(0, %TEXT%), elements: out,
   };
 }
 """.replace("%MAX%", str(MAX_ELEMENTS)).replace("%TEXT%", str(MAX_TEXT))
+
+# Read an element's current text back after typing, so the brain KNOWS its text actually landed.
+READBACK_JS = ("(() => { const e = %s; if (!e) return null;"
+               " const v = (e.value != null && e.value !== '') ? e.value : (e.innerText || e.textContent || '');"
+               " return (v || '').replace(/\\s+/g, ' ').trim().slice(0, 200); })()")
+
+# Find interactive elements by text/label and number them — lets the brain jump to a control on a busy page
+# instead of reading every element and getting lost. Scrolls the first match into view.
+FIND_JS = r"""
+(q) => {
+  const vis = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0'; };
+  const clean = t => (t || '').replace(/\s+/g, ' ').trim();
+  q = (q || '').toLowerCase().trim();
+  document.querySelectorAll('[data-chotuu-ref]').forEach(e => e.removeAttribute('data-chotuu-ref'));
+  const sel = 'a[href],button,input,select,textarea,[role=button],[role=link],[role=checkbox],[role=radio],' +
+              '[role=combobox],[role=option],[role=tab],[role=menuitem],[contenteditable=true],label[for]';
+  const out = []; let n = 0;
+  for (const el of document.querySelectorAll(sel)) {
+    if (!vis(el)) continue;
+    const tag = el.tagName.toLowerCase();
+    let label = clean(el.getAttribute('aria-label')) || clean(el.innerText).slice(0, 80) ||
+                clean(el.placeholder) || clean(el.getAttribute('title')) || clean(el.name);
+    const hay = (label + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.placeholder || '') + ' ' +
+                 (el.getAttribute('title') || '') + ' ' + (el.name || '')).toLowerCase();
+    if (q && !hay.includes(q)) continue;
+    const id = ++n; el.setAttribute('data-chotuu-ref', String(id));
+    if (n === 1) el.scrollIntoView({block: 'center'});
+    const role = el.getAttribute('role') || (tag === 'a' ? 'link' : tag === 'input' ? (el.type || 'text') : tag);
+    let extra = '';
+    if (tag === 'input' || tag === 'textarea') { if (el.type === 'file') extra = ' [file upload]'; else if (el.required) extra = ' [required]'; }
+    out.push(`[${id}] ${role} "${label.replace(/"/g, "'")}"${extra}`);
+    if (n >= 12) break;
+  }
+  return out;
+}
+"""
+
+
+def _find_note(q, matches) -> str:
+    matches = matches or []
+    if not matches:
+        return (f'No visible element matches "{q}". It may be off-screen (browser_scroll down/up), or named '
+                f'differently (try one short distinctive word), or use browser_read to list everything.')
+    return (f'Found {len(matches)} element(s) matching "{q}" (scrolled the first into view). These numbers are current '
+            f'— act on the right one by its number (e.g. browser_click or browser_type):\n' + "\n".join(matches))
+
+
+def _type_note(ref, readback, text: str) -> str:
+    """A short self-correction line prepended to the snapshot after a type action.
+    If the typed text isn't in the element afterwards, the ref was almost certainly a button/label,
+    not a text field — tell the brain plainly so it stops typing into the wrong thing.
+    Compared whitespace-insensitively and both ways, so a field that reformats input (phone, trims) isn't a false miss."""
+    text = str(text or "")
+    if not text or readback is None:
+        return ""
+    rb_display = str(readback)
+    strip = lambda s: _re.sub(r"\s+", "", str(s)).lower()
+    t, rb = strip(text), strip(readback)
+    probe = t[:15]
+    if probe and (probe in rb or (rb and rb[:15] in t)):
+        return f"✓ Your text landed in [{ref}] — it now shows: \"{rb_display[:140]}\"\n\n"
+    return (f"⚠️ Your text did NOT land in [{ref}] (it still shows \"{rb_display[:60]}\"). That element is almost "
+            f"certainly a BUTTON or label, not a text field. Re-read the page and type into the real text box / "
+            f"textarea / contenteditable editor (look for role=textbox or a placeholder) — do NOT retype into [{ref}].\n\n")
 
 
 def chrome_path():
@@ -160,6 +233,7 @@ class Browser:
     # ---------- actions (browser thread only)
     def _do(self, action: str, args: dict) -> str:
         page = self._current()
+        note = ""
         if action == "url":  # cheap check of where we are (no snapshot)
             return f"{page.url} {page.title()}"
         if action == "open":
@@ -169,15 +243,28 @@ class Browser:
             page.goto(url, wait_until="domcontentloaded", timeout=45000)
         elif action == "read":
             pass
+        elif action == "find":
+            self._settle()
+            return _find_note(args.get("text", ""), self._current().evaluate(FIND_JS, str(args.get("text", ""))))
         elif action == "click":
             self._el(args["ref"]).click(timeout=10000)
         elif action == "type":
             el = self._el(args["ref"])
             if (el.get_attribute("type") or "").lower() == "password":
                 raise PermissionError("Chotuu never types passwords. Ask the user to log in themselves")
-            el.fill(str(args.get("text", "")), timeout=10000)
+            text = str(args.get("text", ""))
+            el.fill(text, timeout=10000)
             if args.get("enter"):
                 el.press("Enter")
+            if text:
+                try:
+                    rb = el.evaluate("e => { const v = (e.value != null && e.value !== '') ? e.value : "
+                                     "(e.innerText || e.textContent || ''); return (v || '').replace(/\\s+/g,' ').trim().slice(0,200); }")
+                except Exception:
+                    rb = None
+                note = _type_note(args["ref"], rb, text)
+        elif action == "type_password":  # ONLY a vault-generated sign-up password (never his real password)
+            self._el(args["ref"]).fill(str(args.get("text", "")), timeout=10000)
         elif action == "select":
             el, choice = self._el(args["ref"]), str(args.get("option", ""))
             try:
@@ -195,6 +282,20 @@ class Browser:
             page.mouse.wheel(0, 900 if args.get("direction", "down") == "down" else -900)
         elif action == "back":
             page.go_back(timeout=20000)
+        elif action == "newtab":
+            url = str(args.get("url", ""))
+            if not url.startswith(("http://", "https://")):
+                url = "https://" + url
+            self._page = self._browser.contexts[0].new_page()
+            self._page.goto(url, wait_until="domcontentloaded", timeout=45000)
+        elif action == "closetab":
+            ctx = self._browser.contexts[0]
+            pages = [p for p in ctx.pages if not p.is_closed()]
+            i = int(args.get("index", args.get("switch", 0)))
+            if 0 <= i < len(pages):
+                pages[i].close()
+            left = [p for p in ctx.pages if not p.is_closed()]
+            self._page = left[-1] if left else ctx.new_page()
         elif action == "tabs":
             ctx = self._browser.contexts[0]
             pages = [p for p in ctx.pages if not p.is_closed()]
@@ -206,7 +307,7 @@ class Browser:
                                  for i, p in enumerate(pages))
         else:
             raise ValueError(f"unknown browser action {action}")
-        return self._describe(self._snapshot())
+        return note + self._describe(self._snapshot())
 
     @staticmethod
     def _describe(s: dict) -> str:
@@ -287,7 +388,14 @@ class OwnChrome:
         await self.bridge.call("wait", {"timeout": 8000, "settle": 900})
         return Browser._describe(await self._eval(f"({SNAPSHOT_JS})()"))
 
+    async def _type_readback(self, ref):
+        try:
+            return await self._eval(READBACK_JS % (_EL % int(ref)))
+        except Exception:
+            return None
+
     async def run(self, action: str, args: dict) -> str:
+        note = ""
         if action == "url":
             info = await self.bridge.call("info")
             return f"{info.get('url', '')} {info.get('title', '')}"
@@ -298,6 +406,10 @@ class OwnChrome:
             await self.bridge.call("navigate", {"url": url}, timeout=60)
         elif action == "read":
             pass
+        elif action == "find":
+            await self.bridge.call("wait", {"timeout": 8000, "settle": 500})
+            matches = await self._eval(f"({FIND_JS})({json.dumps(str(args.get('text', '')))})")
+            return _find_note(args.get("text", ""), matches)
         elif action == "click":
             await self._click(await self._need(args["ref"]))
         elif action == "type":
@@ -313,6 +425,15 @@ class OwnChrome:
                 await self._key("Delete")
             if args.get("enter"):
                 await self._key("Enter")
+            if text:
+                note = _type_note(ref, await self._type_readback(ref), text)
+        elif action == "type_password":  # ONLY a vault-generated sign-up password (never his real password)
+            ref = await self._need(args["ref"])
+            await self._eval(f"(() => {{ const e = {_EL % ref}; e.scrollIntoView({{block: 'center'}}); e.focus();"
+                             " if (e.select) e.select(); })()")
+            text = str(args.get("text", ""))
+            if text:
+                await self._cdp("Input.insertText", {"text": text})
         elif action == "select":
             ref, choice = await self._need(args["ref"]), json.dumps(str(args.get("option", "")))
             ok = await self._eval(f"""(() => {{ const e = {_EL % ref}; const want = {choice}.trim().toLowerCase();
@@ -341,6 +462,22 @@ class OwnChrome:
                                                          "deltaX": 0, "deltaY": 900 if args.get("direction", "down") == "down" else -900})
         elif action == "back":
             await self.bridge.call("back", timeout=30)
+        elif action == "newtab":  # open a URL in a NEW tab (keeps the others); up to 10 load in parallel
+            url = str(args.get("url", ""))
+            if not url.startswith(("http://", "https://")):
+                url = "https://" + url
+            res = await self.bridge.call("new_tab", {"url": url}, timeout=60)
+            idx = res.get("index") if isinstance(res, dict) else "?"
+            tabs = await self.bridge.call("tabs")
+            listing = "\n".join(f"{t['index']}: {str(t['title'])[:55]} | {str(t['url'])[:90]}" + (" (current)" if t["current"] else "")
+                                for t in tabs)
+            return (f"Opened {url} in a new tab (index {idx}). It loads in the background — switch to it with browser_tabs "
+                    f"when you're ready to work on it.\nOpen tabs now:\n{listing}")
+        elif action == "closetab":
+            await self.bridge.call("close_tab", {"index": int(args.get("index", args.get("switch", 0)))})
+            tabs = await self.bridge.call("tabs")
+            return "Closed that tab. Open tabs now:\n" + ("\n".join(
+                f"{t['index']}: {str(t['title'])[:55]} | {str(t['url'])[:90]}" for t in tabs) or "none")
         elif action == "tabs":
             if args.get("switch") is not None:
                 await self.bridge.call("switch", {"index": int(args["switch"])})
@@ -350,7 +487,7 @@ class OwnChrome:
                                  for t in tabs) or "no Chotuu tabs open"
         else:
             raise ValueError(f"unknown browser action {action}")
-        return await self._snapshot()
+        return note + await self._snapshot()
 
     async def label(self, ref) -> str:
         js = f"(() => {{ const e = {_EL % int(ref)}; return e ? (e.getAttribute('aria-label') || e.innerText || e.value || '') : ''; }})()"
