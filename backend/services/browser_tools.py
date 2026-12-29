@@ -137,6 +137,24 @@ def _find_note(q, matches) -> str:
             f'— act on the right one by its number (e.g. browser_click or browser_type):\n' + "\n".join(matches))
 
 
+# A cheap page "signature" taken before and after a click, to notice when a click did nothing (inert element / loop).
+SIG_JS = ("({u: location.href, t: document.title,"
+          " d: document.querySelectorAll('[role=dialog],[aria-modal=true],dialog[open]').length,"
+          " n: document.querySelectorAll('a,button,input,textarea,select').length})")
+
+
+def _click_note(before, after) -> str:
+    try:
+        if (before and after and before.get("u") == after.get("u") and before.get("t") == after.get("t")
+                and before.get("d") == after.get("d") and abs((before.get("n") or 0) - (after.get("n") or 0)) <= 1):
+            return ("note: that click did NOT visibly change the page (same URL and title, no new dialog, same "
+                    "elements). The element may be inert or need a different trigger — do NOT just click it again; "
+                    "try a different element, scroll, or browser_read to re-check.\n\n")
+    except Exception:
+        pass
+    return ""
+
+
 def _type_note(ref, readback, text: str) -> str:
     """A short self-correction line prepended to the snapshot after a type action.
     If the typed text isn't in the element afterwards, the ref was almost certainly a button/label,
@@ -247,7 +265,14 @@ class Browser:
             self._settle()
             return _find_note(args.get("text", ""), self._current().evaluate(FIND_JS, str(args.get("text", ""))))
         elif action == "click":
+            before = self._current().evaluate(SIG_JS)
             self._el(args["ref"]).click(timeout=10000)
+            snap = self._describe(self._snapshot())
+            try:
+                after = self._current().evaluate(SIG_JS)
+            except Exception:
+                after = None
+            return _click_note(before, after) + snap
         elif action == "type":
             el = self._el(args["ref"])
             if (el.get_attribute("type") or "").lower() == "password":
@@ -411,7 +436,15 @@ class OwnChrome:
             matches = await self._eval(f"({FIND_JS})({json.dumps(str(args.get('text', '')))})")
             return _find_note(args.get("text", ""), matches)
         elif action == "click":
-            await self._click(await self._need(args["ref"]))
+            ref = await self._need(args["ref"])
+            before = await self._eval(SIG_JS)
+            await self._click(ref)
+            snap = await self._snapshot()
+            try:
+                after = await self._eval(SIG_JS)
+            except Exception:
+                after = None
+            return _click_note(before, after) + snap
         elif action == "type":
             ref = await self._need(args["ref"])
             kind = await self._eval(f"(() => {{ const e = {_EL % ref}; e.scrollIntoView({{block: 'center'}}); e.focus();"

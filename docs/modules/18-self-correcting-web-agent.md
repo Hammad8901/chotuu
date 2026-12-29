@@ -20,6 +20,15 @@ On a big, busy page, reading every element is slow and easy to get lost in. `bro
 `"Submit application"`, `"Phone"`, …) scrolls the first match into view and returns just the matches with fresh
 numbers, so the agent goes straight to the control it needs.
 
+## 3. Click-effect check (notice when a click did nothing)
+A cheap page signature (URL, title, open-dialog count, element count) is taken just before and just after every
+`browser_click`. If nothing meaningfully changed, Chotuu is told:
+- `note: that click did NOT visibly change the page ... do NOT just click it again; try a different element, scroll,
+  or re-read.`
+
+This stops the classic re-click loop (hammering an inert "Apply"/"Start a post" button that isn't navigating) and
+completes the per-action feedback trilogy: **read → type → click**, each now self-checking.
+
 ## Where it fits
 These sit alongside the existing reliability loops (module 14): the loops catch repeats and grade the final result,
 while this layer gives per-action feedback so the agent corrects itself step by step. Together they're what let the
