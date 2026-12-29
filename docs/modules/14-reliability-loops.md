@@ -13,6 +13,7 @@ goes through; the safety layer can never block real work.
 | **Trace** | `backend/services/loops/trace.py` | Every run and every step is written to a local trace (task, tools used, outcomes, timing), so a run can be inspected after the fact. |
 | **Evals + insights** | `backend/services/loops/evals.py`, `insights.py` | Turns the traces into signal: which kinds of tasks succeed, which tools error most, where time goes — so weaknesses are visible instead of guessed at. |
 | **Guard** | `backend/services/loops/guard.py` | Stuck-loop detection (the same action firing in a circle gets a nudge, then a hard stop) plus crash-safe checkpoints so a long run can resume instead of starting over. |
+| **Self-improve** | `backend/services/loops/self_improve.py` | Nightly, turns the recorded metrics + failures into concrete, agent-facing *lessons* and appends them to a separate, review-first file so the agent gets better from its own runs. Fail-open; never edits the human-curated playbook. |
 
 ## How it's wired
 The agent loop imports these and uses them around each step: the guard watches for repeats, the tracer logs, and the
